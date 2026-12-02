@@ -337,7 +337,7 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
       turtleEl.classList.add('is-eating');
       const texture=['watermelon','strawberry','blueberry','cucumber'].includes(kind)?'juicy':['sweetPotato','dandelion','lettuce'].includes(kind)?'soft':'crisp';
       const word={juicy:'쪼옥',soft:'오물오물',crisp:'아삭아삭'}[texture];
-      serving.dataset.texture=texture;
+      serving.dataset.texture=texture; turtleEl.dataset.texture=texture;
       speak(word+'!',1500);
       for(let bite=1;bite<=3;bite++){
         after(()=>{

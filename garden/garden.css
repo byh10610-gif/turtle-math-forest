@@ -136,3 +136,7 @@
 @keyframes sip{to{scale:.7 1.07}}@keyframes nibble{to{rotate:16deg;scale:.87}}@keyframes shoal{to{translate:-24vw 3vh}}@keyframes bubbles{to{translate:1vw -20vh;opacity:0}}@keyframes sway{to{rotate:7deg}}
 @media(prefers-reduced-motion:reduce){.ocean-scene i,.tg-meal[data-texture]{animation:none}}
 
+.tg-turtle.is-eating[data-texture=soft] .art-turtle .turtle-head{animation:soft-chew .46s ease-in-out 3 alternate}
+.tg-turtle.is-eating[data-texture=juicy] .art-turtle .turtle-head{animation:fruit-sip .55s ease-in-out 2 alternate}
+@keyframes soft-chew{to{rotate:4deg;translate:0 2px}}@keyframes fruit-sip{to{translate:4px 1px;scale:1.04 .96}}
+@media(prefers-reduced-motion:reduce){.tg-turtle.is-eating[data-texture] .art-turtle .turtle-head{animation:none}}
