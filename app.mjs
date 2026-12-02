@@ -68,7 +68,17 @@ function curriculumView(){
     ['초등 3~4학년','큰 수와 나눗셈, 분수와 소수의 뜻을 익혀요. 각도를 재고 막대그래프와 꺾은선그래프를 읽어요.','84 ÷ 4를 계산하고, 한 판을 똑같이 4등분한 조각 하나를 ¼로 나타내요.','도전 연산 1~4에서 자연수 계산 연습'],
     ['초등 5~6학년','분수와 소수의 곱셈·나눗셈, 비와 비율을 배워요. 넓이와 부피를 구하고 자료의 평균을 해석해요.','전체 20개 중 5개가 차지하는 비율을 25%로 나타내요.','현재 앱에서는 기초 연산 복습 가능']
   ];
-  return '<main class="page curriculum">'+act('home','← 하은이의 숲','quiet')+'<h1>수학 교육과정</h1><p>유아는 만 3~5세가 함께 경험하는 놀이를, 초등학생은 두 학년 동안 배우는 대표 내용을 정리했어요. 앱 단계는 연습할 내용을 찾기 위한 참고예요.</p><table><thead><tr><th>연령·학년군</th><th>교육과정에서 배우는 내용</th><th>활동 예시</th><th>앱에서 연습하기</th></tr></thead><tbody>'+rows.map(([age,goal,example,practice])=>'<tr><th scope="row">'+age+'</th><td>'+goal+'</td><td>'+example+'</td><td>'+practice+'</td></tr>').join('')+'</tbody></table><p>교육부 원문　<a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=312&amp;boardSeq=79419&amp;lev=0">2019 개정 누리과정</a> · <a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&amp;boardSeq=93458&amp;lev=0">2022 개정 교육과정 · 별책 8 수학과</a></p></main>';
+  const p=profile(), session=p.active;
+  const level=session?.questions?.[session.index]?.level??session?.level??p.level;
+  const bands=[[1,2,3],[4,5,6,7,8,9,10,22,11,12,13,14,15,16,17],[18,19,20,21],[]];
+  const status=session?'지금 푸는 단계':'현재 선택 단계';
+  const body=rows.map(([age,goal,example],i)=>{
+    const current=bands[i].includes(level);
+    const buttons=bands[i].map(id=>act('curriculum-practice:'+id,
+      (id===level?status+' · ':'')+stageName(id),'chip',id===level?'aria-current="step"':'')).join('');
+    return '<tr class="'+(current?'current-band':'')+'"><th scope="row">'+age+'</th><td>'+goal+'</td><td>'+example+'</td><td><div class="curriculum-steps">'+(buttons||'이 학년군의 전용 연습은 아직 없어요.')+'</div></td></tr>';
+  }).join('');
+  return '<main class="page curriculum">'+act('home','← 하은이의 숲','quiet')+'<h1>수학 교육과정</h1><p>하은이의 '+status+' · <strong>'+stageName(level)+'</strong> ('+rows[bands.findIndex(ids=>ids.includes(level))][0]+')</p><p>연습할 단계를 누르면 문제를 열어요. 학년군은 연습 내용과 연결한 참고 범위예요.</p><table><thead><tr><th>연령·학년군</th><th>교육과정에서 배우는 내용</th><th>활동 예시</th><th>앱에서 연습하기</th></tr></thead><tbody>'+body+'</tbody></table><p>2026학년도에는 초등 1~6학년 모두 2022 개정 교육과정을 적용해요. 2022는 개정 연도이며 2026년 3월에 5~6학년까지 적용됐어요. <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516">시행 일정</a></p><p>교육부 원문　<a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=312&amp;boardSeq=79419&amp;lev=0">2019 개정 누리과정</a> · <a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&amp;boardSeq=93458&amp;lev=0">2022 개정 교육과정 · 별책 8 수학과</a></p></main>';
 }
 function profilesView() {
   return '<main class="page welcome"><section class="hero"><div class="hero-art" role="img" aria-label="꽃이 핀 숲속 연못과 웃는 아기 거북이"></div>'+
@@ -546,6 +556,14 @@ app.addEventListener('click',event=>{
     case 'skip':advance(true);break;
     case 'next':advance();break;
     case 'key':handleKey(value);break;
+    case 'curriculum-practice':{
+      const level=Number(value);
+      if(!stages[level])break;
+      const current=p.active;
+      if(current&&(current.questions[current.index]?.level??current.level)===level){go('practice');break;}
+      arrangement={level,topic:'mixed',mode:'pad',format:'basic'};
+      start('practice');break;
+    }
     case 'curriculum':go('curriculum');break;
     case 'history':go('history');break;
     case 'gift':if(p.result?.giftPending)go('gift');break;
