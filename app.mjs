@@ -59,7 +59,16 @@ function header() {
   return '<header class="bar">'+act('home',mascot+'<span>거북이 <b>수학숲</b></span>','brand','aria-label="하은이의 숲 홈"')+
     '<div class="bar-actions">'+(installPrompt?act('install',label('⇩','홈 화면에 추가'),'status-button'):'')+
     (screen==='practice'?act('music-toggle',profile().music?'♫':'♩','status-button music-toggle','aria-label="배경음악 '+(profile().music?'끄기':'켜기')+'" title="배경음악 '+(profile().music?'끄기':'켜기')+'" aria-pressed="'+profile().music+'"'):'')+
-    (child?act('home',icon(avatars[child])+names[child]+'의 숲','profile-badge'):'<span class="ready"><i></i>'+(offlineReady?'오프라인 이용 가능':'기기에 학습 저장')+'</span>')+'</div></header>';
+    (child?act('home',icon(avatars[child])+names[child]+'의 숲','profile-badge'):'<span class="ready"><i></i>'+(offlineReady?'오프라인 이용 가능':'기기에 학습 저장')+'</span>')+(screen==='home'?act('curriculum',icon('📖')+'교육과정','profile-badge'):'')+'</div></header>';
+}
+function curriculumView(){
+  const rows=[
+    ['유아 만 3~5세','놀이 속에서 개수와 양을 비교하고, 모양·위치·반복되는 규칙을 탐색해요.','나뭇잎을 하나씩 짚어 세고 어느 바구니에 더 많은지 살펴봐요.','숫자 놀이 1~3단계'],
+    ['초등 1~2학년','네 자리 이하의 수, 두 자리 수의 덧셈·뺄셈, 곱셈구구를 배워요. 시각과 길이를 재고 자료를 표로 정리해요.','28 + 7을 30 + 5로 바꾸어 계산하고, 4개씩 3묶음을 곱셈식으로 나타내요.','10까지·20까지·두 자리 계산·곱셈, 수 감각 놀이터'],
+    ['초등 3~4학년','큰 수와 나눗셈, 분수와 소수의 뜻을 익혀요. 각도를 재고 막대그래프와 꺾은선그래프를 읽어요.','84 ÷ 4를 계산하고, 한 판을 똑같이 4등분한 조각 하나를 ¼로 나타내요.','도전 연산 1~4에서 자연수 계산 연습'],
+    ['초등 5~6학년','분수와 소수의 곱셈·나눗셈, 비와 비율을 배워요. 넓이와 부피를 구하고 자료의 평균을 해석해요.','전체 20개 중 5개가 차지하는 비율을 25%로 나타내요.','현재 앱에서는 기초 연산 복습 가능']
+  ];
+  return '<main class="page curriculum">'+act('home','← 하은이의 숲','quiet')+'<h1>수학 교육과정</h1><p>유아는 만 3~5세가 함께 경험하는 놀이를, 초등학생은 두 학년 동안 배우는 대표 내용을 정리했어요. 앱 단계는 연습할 내용을 찾기 위한 참고예요.</p><table><thead><tr><th>연령·학년군</th><th>교육과정에서 배우는 내용</th><th>활동 예시</th><th>앱에서 연습하기</th></tr></thead><tbody>'+rows.map(([age,goal,example,practice])=>'<tr><th scope="row">'+age+'</th><td>'+goal+'</td><td>'+example+'</td><td>'+practice+'</td></tr>').join('')+'</tbody></table><p>교육부 원문　<a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=312&amp;boardSeq=79419&amp;lev=0">2019 개정 누리과정</a> · <a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&amp;boardSeq=93458&amp;lev=0">2022 개정 교육과정 · 별책 8 수학과</a></p></main>';
 }
 function profilesView() {
   return '<main class="page welcome"><section class="hero"><div class="hero-art" role="img" aria-label="꽃이 핀 숲속 연못과 웃는 아기 거북이"></div>'+
@@ -269,7 +278,7 @@ function historyView() {
     (!last.length?muted('문제를 풀면 여기에 기록이 쌓여요.'):'<div class="panel history"><p>최근 '+last.length+'문제 · 전체 '+p.history.length+'문제</p>'+
     last.map(x=>'<div class="history-row"><span><strong>'+stageName(x.level)+'</strong><small>'+(x.expression||x.instruction)+' · 정답 '+x.answer+'</small></span><span>'+status[x.status]+(x.hint&&x.status!=='hint'?' · 도움':'')+(x.wrong.length?' · 오답 '+x.wrong.join(', '):'')+'</span><time>'+x.day+'</time></div>').join('')+'</div>')+'</main>';
 }
-const views={space:expeditionView,underground:expeditionView,home:homeView,levels:levelsView,group:groupView,setup:setupView,settings:()=>setupView(true),practice:practiceView,result:resultView,gift:giftView,garden:gardenView,ocean:gardenView,history:historyView};
+const views={curriculum:curriculumView,space:expeditionView,underground:expeditionView,home:homeView,levels:levelsView,group:groupView,setup:setupView,settings:()=>setupView(true),practice:practiceView,result:resultView,gift:giftView,garden:gardenView,ocean:gardenView,history:historyView};
 function notebookHome() {
   const p=profile();
   const choices=groups.map(([title,,,ids])=>'<optgroup label="'+title+'">'+ids.map(id=>'<option value="'+id+'" '+(id===p.level?'selected':'')+'>'+levelName(id)+' · '+stageName(id)+' ('+ageHint(id)+' 참고)</option>').join('')+'</optgroup>').join('');
@@ -537,6 +546,7 @@ app.addEventListener('click',event=>{
     case 'skip':advance(true);break;
     case 'next':advance();break;
     case 'key':handleKey(value);break;
+    case 'curriculum':go('curriculum');break;
     case 'history':go('history');break;
     case 'gift':if(p.result?.giftPending)go('gift');break;
     case 'dismiss-gift':p.result.giftPending=false;persist();go('result');break;

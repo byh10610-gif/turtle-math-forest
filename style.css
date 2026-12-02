@@ -263,3 +263,5 @@ progress::-moz-progress-bar {background:#5b8558}
 @keyframes orbit{to{transform:translate(-4.3em,1.7em)}}
 @media(prefers-reduced-motion:reduce){.planet-pair i{animation:none}}
 
+.curriculum{line-height:1.65}.curriculum table{border-collapse:collapse;width:100%;background:#fffdf5}.curriculum th,.curriculum td{text-align:left;padding:14px;vertical-align:top;border-bottom:1px solid #d8dfd3}.curriculum thead{background:#e1ecdb}.curriculum th:first-child{min-width:7em}.curriculum a{color:#246044;text-decoration:underline}
+@media(max-width:680px){.bar:has([data-do=curriculum]){flex-wrap:wrap;gap:5px}.bar-actions:has([data-do=curriculum]){flex-wrap:wrap;margin-left:auto}.curriculum table,.curriculum tbody,.curriculum tr,.curriculum td,.curriculum tbody th{display:block}.curriculum thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.curriculum tbody th{background:#e1ecdb}.curriculum td{padding:8px 14px}.curriculum td:nth-child(3)::before{content:'활동 예시 · ';font-weight:bold}.curriculum td:last-child::before{content:'앱 연습 · ';font-weight:bold}}
