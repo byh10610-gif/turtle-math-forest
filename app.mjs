@@ -41,7 +41,7 @@ const act = (action,text,classes='button',attrs='') => '<button type="button" cl
 const muted = text=>'<p class="muted">'+text+'</p>';
 const icon = (emoji,classes='')=>'<span class="emoji '+classes+'" aria-hidden="true">'+emoji+'</span>';
 const stageName = id=>stages[id][0];
-const levelName = id=>id<=14?id+'단계':id>=18?'도전 '+(id-17):'보조 과정';
+const levelName = id=>id===22?'두 자리 연습':id<=14?id+'단계':id>=18?'도전 '+(id-17):'보조 과정';
 const topicName = id=>labels[id] ?? id+'단';
 const chip = (name,value,text,active)=>act(name+':'+value,text,'chip'+(active?' selected':''),'aria-pressed="'+active+'"');
 const mascot = '<span class="mascot" aria-hidden="true"></span>';
@@ -172,12 +172,12 @@ function practiceView() {
     (!locked?'<div class="modes" aria-label="답 입력 바꾸기">'+Object.entries(modes).map(([id,title])=>chip('during',id,title,mode===id)).join('')+'</div>':'')+'</main>';
 }
 const expeditions={
-  space:{title:'우주 관측소',goal:400,objects:['🌑','🪐','☄️'],names:['달','고리 행성','혜성'],complete:'별자리가 이어졌어요!'},
+  space:{title:'우주 관측소',goal:400,objects:['🌙','🪐','☄️','🛰️','🌟','🟤','🛸','👽','🚀'],names:['달','토성 · 타이탄','혜성','인공위성','별','명왕성 · 카론','UFO','외계인','우주선'],complete:'별자리가 이어졌어요!'},
   underground:{title:'땅속 탐험집',goal:600,objects:['🦴','💎','🐚'],names:['공룡 뼈','수정','조개 화석'],complete:'땅속 전시실이 완성됐어요!'}
 };
 function expeditionView(){
   const w=expeditions[screen],found=profile().discoveries?.[screen]??[];
-  return '<main class="expedition '+screen+'"><header>'+act('home','← 하은이의 숲','button')+'<h1>'+w.title+'</h1></header>'+(screen==='space'&&found.length===3?'<svg class="constellation" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 49L51 62L85 39" fill="none" stroke="#fff2b8" stroke-width=".4" stroke-dasharray="1 1"/></svg>':'')+w.objects.map((obj,i)=>act('discover:'+i,obj+'<small>'+w.names[i]+'</small>','discovery item-'+i+(found.includes(i)?' found':''))).join('')+'<footer role="status">'+(found.length===3?w.complete:'탐험할 곳을 톡 눌러요 · '+found.length+' / 3')+'</footer></main>';
+  return '<main class="expedition '+screen+'"><header>'+act('home','← 하은이의 숲','button')+'<h1>'+w.title+'</h1></header>'+(screen==='space'&&found.length===w.objects.length?'<svg class="constellation" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 49L51 62L85 39" fill="none" stroke="#fff2b8" stroke-width=".4" stroke-dasharray="1 1"/></svg>':'')+'<div class="sky-objects">'+w.objects.map((obj,i)=>act('discover:'+i,(screen==='space'&&[1,5].includes(i)?'<span class="planet-pair">'+obj+'<i aria-hidden="true">●</i></span>':obj)+'<small>'+w.names[i]+'</small>','discovery item-'+i+(found.includes(i)?' found':''))).join('')+'</div><footer role="status">'+(found.length===w.objects.length?w.complete:'탐험할 곳을 톡 눌러요 · '+found.length+' / '+w.objects.length)+'</footer></main>';
 }
 function mapLinks(p) {
   const done=solvedCount(p);
@@ -300,7 +300,7 @@ function sheetView(){
     const n=offset+j,r=rows[n],prompt=sheetPrompt(item);
     return '<div class="sumline '+(n===i?'current':'')+'"><small>'+String(n+1).padStart(2,'0')+'</small><strong class="'+(prompt.length>17?'long':'')+'">'+prompt+'</strong>'+act('ink-row:'+n,r.draft||'　','answerbox','aria-label="'+(n+1)+'번 답 쓰기"')+'</div>';
   }).join('')+'</section><aside class="writing"><div class="stamp '+(stamp==='참 잘했어요!'?'praised':'')+'"><img src="./icon-192.png" alt="거북이"><b>'+stamp+'</b></div>'+
-  (!row.correct?'<h2>'+(i+1)+'번 답 쓰기</h2><p>왼쪽 칸부터 한 자리씩 써요.</p><div class="inkboxes">'+Array.from({length:Math.max(2,String(q.answer).length)},()=>'<canvas class="ink-box" width="128" height="128"></canvas>').join('')+'</div><output class="ink-value" hidden>'+row.draft+'</output><div class="compact">'+act('ink-clear','다시 쓰기','chip')+act('ink-submit','답 확인','button primary',row.draft?'':'disabled')+'</div>'+act('ink-hint','도움 보기','quiet')+(row.hint?'<p>'+q.hint+'</p>':'')+(s.kind==='check'?act('ink-skip','아직 모르겠어요','quiet'):''):act('ink-next',count===rows.length?'결과 보기':'다음 문제','button primary'))+
+  (!row.correct?'<h2>'+(i+1)+'번 답 쓰기</h2><p>왼쪽 칸부터 한 자리씩 써요.</p><div class="inkboxes" style="--places:'+Math.max(2,String(q.answer).length)+'">'+Array.from({length:Math.max(2,String(q.answer).length)},()=>'<canvas class="ink-box" width="128" height="128"></canvas>').join('')+'</div><output class="ink-value" hidden>'+row.draft+'</output><div class="compact">'+act('ink-clear','다시 쓰기','chip')+act('ink-submit','답 확인','button primary',row.draft?'':'disabled')+'</div>'+act('ink-hint','도움 보기','quiet')+(row.hint?'<p>'+q.hint+'</p>':'')+(s.kind==='check'?act('ink-skip','아직 모르겠어요','quiet'):''):act('ink-next',count===rows.length?'결과 보기':'다음 문제','button primary'))+
   '</aside></div></main>';
 }
 function sheetAction(action,value) {

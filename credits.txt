@@ -3,3 +3,10 @@ https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gymnopedie%20No%201.m
 Creative Commons Attribution 3.0 https://creativecommons.org/licenses/by/3.0/
 앱에서 오프라인 재생하도록 모노 Opus로 변환했습니다.
 손글씨 모델: MNIST 필기 숫자 자료(Yann LeCun, Corinna Cortes, Christopher J.C. Burges)로 학습한 소형 숫자 분류기.
+
+Erik Satie, Gymnopédie Nos. 2 & 3 — Kevin MacLeod (incompetech.com). CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785
+음량 조절 및 모노 Opus 변환.
+Hm and sigh — ezwa (public domain), 발췌. https://commons.wikimedia.org/wiki/File:Hm_and_sigh.ogg
+Human whistling — TwoWings (public domain). https://commons.wikimedia.org/wiki/File:Human_whistling.ogg

@@ -62,8 +62,14 @@ export class ForestAudio {
     const context=this.#context;
     if (!context || !this.#musicGain) return;
     if (!this.#loop && this.#wantsMusic) {
-      this.#loop=new Audio('./piano.ogg');
-      this.#loop.loop=true;
+      const tracks=['./piano.ogg','./piano2.ogg','./piano3.ogg'];
+      let track=Math.floor(Math.random()*tracks.length);
+      this.#loop=new Audio(tracks[track]);
+      this.#loop.onended=()=>{
+        track=(track+1)%tracks.length;
+        this.#loop.src=tracks[track];
+        this.#sync();
+      };
     }
     if (!this.#loop)return;
     this.#loop.volume=this.#ducked?0.08:0.26;

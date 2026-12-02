@@ -1,4 +1,4 @@
-export const RELEASE = 18;
+export const RELEASE = 19;
 
 export async function watchForUpdates(onUpdate, onReady) {
   if (!('serviceWorker' in navigator)) return;

@@ -78,7 +78,7 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
     host.innerHTML=`<section class="tg-app${ocean?' is-ocean':''}" aria-label="${ocean?'바닷속 지도':'친구들이 사는 정원'}">
       <div class="tg-stage">
         <div class="tg-world" aria-label="정원. 잔디를 누르면 거북이가 걸어와요." tabindex="0">
-          ${ocean?'<div class="ocean-scene" aria-hidden="true"></div><button class="reef-object pearl" data-action="pearl" aria-label="진주조개 열기">🐚</button><button class="reef-object vent" data-action="vent" aria-label="공기 방울 솟구치기">🫧</button><button class="reef-object beacon" data-action="beacon" aria-label="산호 등불 켜기">🪸</button>':'<img class="tg-background" alt="큰 나무와 꽃, 잔디 산책길과 푸른 연못이 있는 정원" draggable="false">'}
+          ${ocean?'<div class="ocean-scene" aria-hidden="true"><i class="distant-fish">🐟　🐟 🐟</i><i class="reef-bubbles">◌　°　◦</i><i class="reef-frond">🪸</i></div><button class="reef-object pearl" data-action="pearl" aria-label="진주조개 열기">🐚</button><button class="reef-object vent" data-action="vent" aria-label="공기 방울 솟구치기">🫧</button><button class="reef-object beacon" data-action="beacon" aria-label="산호 등불 켜기">🪸</button>':'<img class="tg-background" alt="큰 나무와 꽃, 잔디 산책길과 푸른 연못이 있는 정원" draggable="false">'}
           <button class="tg-hotspot tg-tree-hotspot" data-action="tree" aria-label="나무를 톡, 나뭇잎 날리기"></button>
           <button class="tg-hotspot tg-pond-hotspot" data-action="pond" aria-label="연못을 톡, 거북이 헤엄치기"></button>
           <div class="tg-light"></div><div class="tg-placement-marker"></div>
@@ -243,7 +243,7 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
         if(wet){
           turtleEl.classList.add('is-splashing');
           after(()=>turtleEl.classList.remove('is-splashing'),520);
-          chime('water');
+          recordedEffect('dive');
         }
       }
       turtle.inWater=wet;
@@ -305,20 +305,29 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
       turtleEl.classList.remove('is-eating');
       refreshFood();
     }
-    function crunch(){
+    function recordedEffect(name){
+      if(!audioOn)return;
+      const sound=new Audio('./'+name+'.ogg');
+      sound.volume=.28;
+      sound.play().catch(()=>{});
+    }
+    function crunch(texture){
       if(!audioOn)return;
       try {
         const Context=window.AudioContext||window.webkitAudioContext;
         if(!Context)return;
         audioContext=audioContext||new Context();
         if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
-        const length=Math.floor(audioContext.sampleRate*.095);
+        const length=Math.floor(audioContext.sampleRate*({crisp:.095,soft:.16,juicy:.055}[texture]));
         const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
         const samples=buffer.getChannelData(0);
         for(let i=0;i<length;i++)samples[i]=(Math.random()*2-1)*Math.pow(1-i/length,4)*.1;
         const sound=audioContext.createBufferSource();
         sound.buffer=buffer;
-        sound.connect(audioContext.destination);
+        const filter=audioContext.createBiquadFilter();
+        filter.type='lowpass';
+        filter.frequency.value={crisp:5500,soft:600,juicy:1800}[texture];
+        sound.connect(filter);filter.connect(audioContext.destination);
         sound.start();
       } catch { /* A visual bite is still shown if sound is unavailable. */ }
     }
@@ -326,12 +335,15 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
       if(meal!==serving)return;
       turtle.idle=3;
       turtleEl.classList.add('is-eating');
-      speak('아삭아삭!',1500);
+      const texture=['watermelon','strawberry','blueberry','cucumber'].includes(kind)?'juicy':['sweetPotato','dandelion','lettuce'].includes(kind)?'soft':'crisp';
+      const word={juicy:'쪼옥',soft:'오물오물',crisp:'아삭아삭'}[texture];
+      serving.dataset.texture=texture;
+      speak(word+'!',1500);
       for(let bite=1;bite<=3;bite++){
         after(()=>{
           if(meal!==serving)return;
           serving.dataset.bites=String(bite);
-          crunch();
+          crunch(texture);
           burst({x:spot.x,y:spot.y-.012},'sparkle',2);
         },bite*370);
       }
@@ -340,7 +352,7 @@ import {oceanArtwork,restsOnSeafloor} from './assets/ocean-friends.mjs';
         const eaten=options.onFeed(kind);
         if(eaten)food[kind]--;
         clearMeal();
-        if(eaten)happy('아삭아삭, 맛있다! 고마워!');
+        if(eaten){recordedEffect('contented');happy(word+', 맛있다! 고마워!');}
         else toast('간식을 저장하지 못했어요. 다시 눌러 주세요.');
       },1450);
     }

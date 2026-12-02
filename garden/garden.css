@@ -125,3 +125,14 @@
 @keyframes reef-rise{to{translate:14px -40vh;opacity:0}}
 
 .tg-app .tg-world .reef-object{width:clamp(52px,6vw,78px);height:clamp(52px,6vw,78px);font-size:clamp(34px,4vw,56px);line-height:1;padding:0;z-index:350}
+
+
+.ocean-scene i{position:absolute;pointer-events:none;font-style:normal;opacity:.4}
+.distant-fish{left:60%;top:23%;font-size:clamp(14px,2vw,27px);animation:shoal 13s ease-in-out infinite alternate}
+.reef-bubbles{left:12%;top:50%;color:#fff;font-size:2rem;animation:bubbles 6s linear infinite}
+.reef-frond{bottom:10%;right:18%;font-size:clamp(22px,5vw,60px);transform-origin:bottom;animation:sway 5s ease-in-out infinite alternate}
+.tg-meal[data-texture=juicy]{animation:sip .37s ease-in-out infinite alternate}
+.tg-meal[data-texture=soft]{animation:nibble .45s ease-in-out infinite alternate}
+@keyframes sip{to{scale:.7 1.07}}@keyframes nibble{to{rotate:16deg;scale:.87}}@keyframes shoal{to{translate:-24vw 3vh}}@keyframes bubbles{to{translate:1vw -20vh;opacity:0}}@keyframes sway{to{rotate:7deg}}
+@media(prefers-reduced-motion:reduce){.ocean-scene i,.tg-meal[data-texture]{animation:none}}
+
